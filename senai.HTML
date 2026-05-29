@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema SENAI PRO</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#e9eef5;
+}
+
+/* LOGIN */
+#login{
+width:400px;
+margin:70px auto;
+background:white;
+padding:25px;
+border-radius:10px;
+}
+
+input,select,textarea{
+width:100%;
+padding:10px;
+margin-top:10px;
+}
+
+button{
+width:100%;
+padding:10px;
+margin-top:10px;
+background:#003366;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+/* SISTEMA */
+#system{display:none}
+
+.topo{
+background:#003366;
+color:white;
+padding:10px;
+display:flex;
+justify-content:space-between;
+}
+
+.box{
+width:850px;
+margin:20px auto;
+background:white;
+padding:20px;
+border-radius:10px;
+}
+
+/* CHAT */
+.chat{
+height:320px;
+overflow:auto;
+background:#0b141a;
+padding:10px;
+color:white;
+}
+
+.msg{
+padding:10px;
+margin:5px;
+border-radius:10px;
+max-width:70%;
+}
+
+.emp{background:#005c4b;margin-left:auto}
+.cur{background:#1f2c34}
+
+/* ALERTA */
+#alertaAssinatura{
+display:none;
+margin-top:10px;
+padding:10px;
+background:#ffdddd;
+color:#b30000;
+font-weight:bold;
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+
+<h2>SENAI CIC</h2>
+
+<input id="user" placeholder="Usuário">
+<input id="pass" type="password" placeholder="Senha">
+
+<button onclick="login()">Entrar</button>
+
+</div>
+
+<!-- SISTEMA -->
+<div id="system">
+
+<div class="topo">
+
+<h3>Sistema Jovem Aprendiz</h3>
+
+<div>
+<button onclick="show(1)">Aluno</button>
+<button onclick="show(2)">Chat</button>
+<button onclick="show(3)">Ficha</button>
+</div>
+
+</div>
+
+<!-- ALUNO -->
+<div id="p1" class="box">
+
+<input id="search" placeholder="Pesquisar aluno">
+<button onclick="buscar()">Buscar</button>
+
+<h2 id="nome"></h2>
+
+<p>Faltas: <span id="faltas"></span></p>
+<p>Atestado: <span id="atestado"></span></p>
+<p>Grade: <span id="grade"></span></p>
+
+<hr>
+
+<h3>DESEMPENHO DO CURSO</h3>
+<textarea id="desempenhoCurso"></textarea>
+
+<h3>DESEMPENHO DA EMPRESA</h3>
+<textarea id="desempenhoEmpresa"></textarea>
+
+<hr>
+
+<h3>Status da Empresa</h3>
+<p id="statusEmpresa"></p>
+
+<div id="alertaAssinatura">
+⚠ ATENÇÃO: Esta ficha NÃO está assinada pela empresa!
+</div>
+
+</div>
+
+<!-- CHAT -->
+<div id="p2" class="box" style="display:none">
+
+<div class="chat" id="chatBox"></div>
+
+<input id="msg">
+
+<select id="tipo">
+<option value="emp">Empresa</option>
+<option value="cur">Curso</option>
+</select>
+
+<button onclick="enviar()">Enviar</button>
+
+</div>
+
+<!-- FICHA -->
+<div id="p3" class="box" style="display:none">
+
+<h2>Ficha de Acompanhamento</h2>
+
+<h3 id="alunoFicha"></h3>
+
+<select id="status">
+<option>OK</option>
+<option>EM FALTA</option>
+</select>
+
+<hr>
+
+<h3>Avaliação da Empresa</h3>
+
+<label>Atitude</label>
+<input type="number">
+
+<label>Responsabilidade</label>
+<input type="number">
+
+<label>Aprendizado</label>
+<input type="number">
+
+<label>Desempenho Geral</label>
+<input type="number">
+
+<hr>
+
+<h3>Assinatura do Aluno</h3>
+<canvas id="canvas" width="300" height="120"></canvas>
+
+<button onclick="limpar()">Limpar Assinatura</button>
+
+<button onclick="salvar()">Salvar Ficha</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* LOGIN */
+function login(){
+
+if(user.value==="SENAI.CIC" && pass.value==="SENAI2026"){
+document.getElementById("login").style.display="none";
+document.getElementById("system").style.display="block";
+show(1);
+}else{
+alert("Login inválido");
+}
+
+}
+
+/* PÁGINAS */
+function show(n){
+
+for(let i=1;i<=3;i++){
+document.getElementById("p"+i).style.display="none";
+}
+
+document.getElementById("p"+n).style.display="block";
+}
+
+/* ALUNOS (COM ASSINATURA EMPRESA) */
+let alunos=[
+{nome:"Emilly Vitoria Carvalho",faltas:2,atestado:"1",grade:"Manhã",assinaturaEmpresa:true},
+{nome:"Gabriela Pereira",faltas:1,atestado:"0",grade:"Tarde",assinaturaEmpresa:false},
+{nome:"Evelyn Vitoria Cardoso",faltas:3,atestado:"2",grade:"Manhã",assinaturaEmpresa:true},
+{nome:"Pedro Tiago Martins",faltas:0,atestado:"0",grade:"Tarde",assinaturaEmpresa:false},
+{nome:"Claudio dos Santos",faltas:4,atestado:"1",grade:"Manhã",assinaturaEmpresa:true}
+];
+
+let alunoAtual=null;
+
+/* BUSCAR */
+function buscar(){
+
+let v=document.getElementById("search").value.toLowerCase();
+
+let a=alunos.find(x=>x.nome.toLowerCase().includes(v));
+
+if(a){
+
+alunoAtual=a;
+
+document.getElementById("nome").innerText=a.nome;
+document.getElementById("faltas").innerText=a.faltas;
+document.getElementById("atestado").innerText=a.atestado;
+document.getElementById("grade").innerText=a.grade;
+
+document.getElementById("alunoFicha").innerText=a.nome;
+
+/* STATUS EMPRESA */
+if(a.assinaturaEmpresa){
+document.getElementById("statusEmpresa").innerText="ASSINADA PELA EMPRESA ✔";
+document.getElementById("statusEmpresa").style.color="green";
+document.getElementById("alertaAssinatura").style.display="none";
+}else{
+document.getElementById("statusEmpresa").innerText="NÃO ASSINADA ✖";
+document.getElementById("statusEmpresa").style.color="red";
+document.getElementById("alertaAssinatura").style.display="block";
+}
+
+/* LIMPA CAMPOS */
+document.getElementById("desempenhoCurso").value="";
+document.getElementById("desempenhoEmpresa").value="";
+
+}
+
+}
+
+/* CHAT */
+function enviar(){
+
+let msg=document.getElementById("msg").value;
+if(msg==="")return;
+
+let div=document.createElement("div");
+div.classList.add("msg");
+
+if(document.getElementById("tipo").value==="emp"){
+div.classList.add("emp");
+div.innerText="Empresa: "+msg;
+}else{
+div.classList.add("cur");
+div.innerText="Curso: "+msg;
+}
+
+document.getElementById("chatBox").appendChild(div);
+document.getElementById("msg").value="";
+}
+
+/* ASSINATURA */
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+let desenhando=false;
+
+canvas.addEventListener("mousedown",()=>desenhando=true);
+canvas.addEventListener("mouseup",()=>desenhando=false);
+canvas.addEventListener("mousemove",draw);
+
+function draw(e){
+if(!desenhando)return;
+ctx.fillStyle="black";
+ctx.fillRect(e.offsetX,e.offsetY,2,2);
+}
+
+function limpar(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+/* SALVAR */
+function salvar(){
+alert("Ficha salva do aluno: "+(alunoAtual?alunoAtual.nome:"nenhum selecionado"));
+}
+
+</script>
+
+</body>
+</html>
